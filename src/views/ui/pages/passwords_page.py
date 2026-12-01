@@ -21,9 +21,39 @@ from src.models.database.database import (
 )
 
 
-#TODO: Сделать максимальную видимую часть названий: goog... чтобы элементы не вылазили из интерфейса. 
 #FIXME: Починить счетчик пароей
 #FIXME: Сместить всю информацию о пароле влево
+
+
+class ElidedLabel(QLabel):
+    def __init__(self, text="", parent=None, show_full_text=True):
+        super().__init__(parent)
+        self.show_full_text = show_full_text
+        self.setMinimumWidth(0)
+        self.setSizePolicy(
+            QSizePolicy.Policy.Ignored,
+            QSizePolicy.Policy.Preferred,
+        )
+        self.setText(text)
+
+    def setText(self, text):
+        text = "" if text is None else str(text)
+        super().setText(text)
+        self.setToolTip(text if self.show_full_text else "")
+        self.setAccessibleName(text if self.show_full_text else "Пароль")
+        self.update()
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        rect = self.contentsRect()
+        margin = self.margin()
+        rect = rect.adjusted(margin, margin, -margin, -margin)
+        visible_text = self.fontMetrics().elidedText(
+            self.text(), Qt.TextElideMode.ElideRight, max(0, rect.width()),
+        )
+        painter.setFont(self.font())
+        painter.setPen(self.palette().color(QPalette.ColorRole.WindowText))
+        painter.drawText(rect, self.alignment(), visible_text)
 
 
 class Passwords_page(QObject):
@@ -54,12 +84,13 @@ class Passwords_page(QObject):
         # second passwords page layout 
         self.passwords_page_widget = QWidget()
         layout = QVBoxLayout(self.passwords_page_widget)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setContentsMargins(12, 12, 12, 12)
 
         # page title section 
         self.passwords_page_title_widget = QWidget()
         self.passwords_page_title_layout = QHBoxLayout(
             self.passwords_page_title_widget)
+        self.passwords_page_title_layout.setContentsMargins(0, 0, 0, 0)
 
         # title 
         self.passwords_page_title = QLabel("All Passwords")
@@ -224,7 +255,7 @@ class Passwords_page(QObject):
         self.password_information_layout = QVBoxLayout(
             self.password_information_widget)
 
-        self.title = QLabel()
+        self.title = ElidedLabel()
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         label_font = self.title.font()
         label_font.setBold(True)
@@ -233,65 +264,48 @@ class Passwords_page(QObject):
 
 
         self.infromation_widget = QWidget()
-        self.infromation_widget.setSizePolicy(
-            QSizePolicy.Policy.Expanding,
-            QSizePolicy.Policy.Preferred,
-        )
-
         self.infromation_layout = QFormLayout(self.infromation_widget)
-        self.infromation_layout.setContentsMargins(0, 0, 0, 0)
-        self.infromation_layout.setHorizontalSpacing(16)
-        self.infromation_layout.setVerticalSpacing(12)
-
-        # Вся форма располагается сверху слева.
+        self.infromation_widget.setStyleSheet("font-size: 20pt")
+        self.infromation_layout.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
         self.infromation_layout.setFormAlignment(
             Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
         )
-
-        # Подписи строк располагаются слева.
-        self.infromation_layout.setLabelAlignment(
-            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
-        )
-
-        # Значения занимают оставшуюся ширину.
         self.infromation_layout.setFieldGrowthPolicy(
             QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
         )
-
-        self.infromation_widget.setStyleSheet("font-size: 20pt;")
         # SERVICE
         # self.service_lb = QLabel(f"Service: ")        
         # self.service_lb.setObjectName("RightWorkspaceLabel")
 
-        self.service_lb = QLabel(service)
+        self.service_lb = ElidedLabel(service)
         self.service_lb.setObjectName("RightWorkspaceLabel")
         self.service_lb.setTextInteractionFlags(
             Qt.TextSelectableByMouse)  # copy text
 
 
         # URL
-        self.url_lb = QLabel(url)
+        self.url_lb = ElidedLabel(url)
         self.url_lb.setObjectName("RightWorkspaceLabel")
         self.url_lb.setTextInteractionFlags(
             Qt.TextSelectableByMouse)  # copy text
 
         # LOGIN
-        self.login_lb = QLabel(login)
+        self.login_lb = ElidedLabel(login)
         self.login_lb.setObjectName("RightWorkspaceLabel")
         self.login_lb.setTextInteractionFlags(
             Qt.TextSelectableByMouse)  # copy text
 
         # PASSWORD
-        self.password_lb = QLabel(password)
+        self.password_lb = ElidedLabel(password, show_full_text=False)
         self.password_lb.setObjectName("RightWorkspaceLabel")
         self.password_lb.setTextInteractionFlags(Qt.TextSelectableByMouse)
 
         # TAG
-        self.tag_lb = QLabel()
+        self.tag_lb = ElidedLabel()
         self.tag_lb.setObjectName("RightWorkspaceLabel")
 
         # CREATION DATE
-        self.creation_date_lb = QLabel(creation_date)
+        self.creation_date_lb = ElidedLabel(creation_date)
         self.creation_date_lb.setObjectName("RightWorkspaceLabel")
 
 
@@ -412,7 +426,7 @@ class Passwords_page(QObject):
         # top section widgets
         #TODO Добавить возможность добавлять иконки к сервисам! 
         self.service_icon = ...
-        self.service_name = QLabel(service_name)
+        self.service_name = ElidedLabel(service_name)
         self.service_name.setStyleSheet("font-size: 18pt;")
 
         self.del_password_btn = QPushButton("")
@@ -434,17 +448,15 @@ class Passwords_page(QObject):
         self.favorite_btn.setIconSize(icon_size)
         self.favorite_btn.setObjectName("RightWorkspaceButtons")
 
-        self.top_section_layout.addWidget(self.service_name)
-        self.top_section_layout.addStretch()
+        self.top_section_layout.addWidget(self.service_name, 1)
         self.top_section_layout.addWidget(self.del_password_btn)
         self.top_section_layout.addWidget(self.favorite_btn)
 
         # bottom section widgets
-        self.service_url = QLabel(url)
+        self.service_url = ElidedLabel(url)
         self.creation_date = QLabel(creation_date)
 
-        self.bottom_section_layout.addWidget(self.service_url)
-        self.bottom_section_layout.addStretch()
+        self.bottom_section_layout.addWidget(self.service_url, 1)
         self.bottom_section_layout.addWidget(self.creation_date)
 
         self.section_layout.addWidget(self.top_section_widget)
