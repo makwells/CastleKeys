@@ -233,9 +233,32 @@ class Passwords_page(QObject):
 
 
         self.infromation_widget = QWidget()
+        self.infromation_widget.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Preferred,
+        )
+
         self.infromation_layout = QFormLayout(self.infromation_widget)
-        self.infromation_widget.setStyleSheet("font-size: 20pt")
-        self.infromation_layout.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
+        self.infromation_layout.setContentsMargins(0, 0, 0, 0)
+        self.infromation_layout.setHorizontalSpacing(16)
+        self.infromation_layout.setVerticalSpacing(12)
+
+        # Вся форма располагается сверху слева.
+        self.infromation_layout.setFormAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop
+        )
+
+        # Подписи строк располагаются слева.
+        self.infromation_layout.setLabelAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+        )
+
+        # Значения занимают оставшуюся ширину.
+        self.infromation_layout.setFieldGrowthPolicy(
+            QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow
+        )
+
+        self.infromation_widget.setStyleSheet("font-size: 20pt;")
         # SERVICE
         # self.service_lb = QLabel(f"Service: ")        
         # self.service_lb.setObjectName("RightWorkspaceLabel")
