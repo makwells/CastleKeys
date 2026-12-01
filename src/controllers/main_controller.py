@@ -64,6 +64,7 @@ class MainController():
 
         self._pages.passwords_page.delete_requested.connect(self._del_password_clicked)
         self._pages.passwords_page.delete_selected_password_btn.clicked.connect(lambda checked=False: self._del_password_clicked())
+
     
     # Включает кнопку только на странице паролей
     def _update_add_button(self, index=None):
@@ -150,13 +151,16 @@ class MainController():
                 password=get_password
             )
 
+    #FIXME: Починить кнопку с редактированием пароля
     # edit password
     def _edit_password_clicked(self):
         logger.debug("Run edit password window form")
         
         self.edit_window = Edit_Password()
+
+        #FIXME: Нужно изменить логику под новый интерфейс, брать данные из Pages.py
         
-        get_service = self.service_name_
+        get_service = self._pages.service_name
         get_url = self.url_
         get_login = self.login_
         get_password = self.password_
@@ -303,10 +307,11 @@ class MainController():
         self.password_length = len(self.current_password)
         self.hide_password = "*" * self.password_length 
 
+
         icon_size = QSize(24, 24)
 
         if not self._pages.passwords_page.hide_password_btn_state:
-            self._pages.passwords_page.password_lb.setText("Password: " + self.hide_password) 
+            self._pages.passwords_page.password_lb.setText(self.hide_password) 
             self._pages.passwords_page.hide_password_btn.setText("")
             self._pages.passwords_page.hide_password_icon = icons_set_color("hide.svg", "#D3D3D3", icon_size)
             self._pages.passwords_page.hide_password_btn.setIcon(self._pages.passwords_page.hide_password_icon)

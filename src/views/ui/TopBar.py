@@ -18,7 +18,6 @@ class TopBar:
         self.init_topbar()
 
     def init_topbar(self):
-        # def workspace_top(self): #tool_bar widgets
         logger.debug("Tool bar successfully loaded! ✅")
 
         self.tool_container = QWidget()
@@ -49,17 +48,13 @@ class TopBar:
         self.settings_btn.setIconSize(icon_size)
         self.settings_btn.setObjectName("ToolBarButtons")
 
-        # self.tool_layout.addStretch()
         self.tool_layout.addWidget(self.app_title)
         self.tool_layout.addStretch()
         self.tool_layout.addWidget(self.search_le)
         self.tool_layout.addStretch()
-        # self.tool_layout.addWidget(self.search_btn)
-        # self.tool_layout.addStretch()
         self.tool_layout.addWidget(self.new_password_btn)
         self.tool_layout.addWidget(self.settings_btn)
 
-        # self.settings_btn.hide()
 
         for widget, title in (
         (self.new_password_btn, "Create new password"),

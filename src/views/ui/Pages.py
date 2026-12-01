@@ -91,8 +91,8 @@ class Pages(QStackedWidget):
         data = get_all_passwords() #database get all passwords
         self.count_passwords = len(data)
         self.count_favorites = None
-        self.passwords_page.passwords_count.setText(f"Count: {self.count_passwords}")
-        self.passwords_page.favorites_count.setText(f"Favorites: {self.count_favorites}")
+        # self.passwords_page.passwords_count.setText(f"Count: {self.count_passwords}")
+        # self.passwords_page.favorites_count.setText(f"Favorites: {self.count_favorites}")
 
         # Очищаем старые карточки
         while self.passwords_page.passwords_cards_layout.count():
@@ -106,26 +106,26 @@ class Pages(QStackedWidget):
         self.passwords_page.password_entries.clear()
 
         for row in data:
-            entry_id = row[0]
-            service_name = row[1]
-            url = row[2]
-            login = row[3]
-            password = row[4]
-            creation_date = row[5] if len(row) > 5 else "Unknown"
+            self.entry_id = row[0]
+            self.service_name = row[1]
+            self.url = row[2]
+            self.login = row[3]
+            self.password = row[4]
+            self.creation_date = row[5] if len(row) > 5 else "Unknown"
 
-            self.passwords_page.password_entries[entry_id] = (
-                service_name,
-                url,
-                login,
-                password,
-                creation_date
+            self.passwords_page.password_entries[self.entry_id] = (
+                self.service_name,
+                self.url,
+                self.login,
+                self.password,
+                self.creation_date
             )
 
             password_card = self.passwords_page.all_passwords_page_add_section(
-                entry_id=entry_id,
-                service_name=service_name,
-                url=url,
-                creation_date=creation_date
+                entry_id=self.entry_id,
+                service_name=self.service_name,
+                url=self.url,
+                creation_date=self.creation_date
             )
 
             self.passwords_page.passwords_cards_layout.addWidget(password_card)

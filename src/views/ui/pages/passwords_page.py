@@ -21,6 +21,11 @@ from src.models.database.database import (
 )
 
 
+#TODO: Сделать максимальную видимую часть названий: goog... чтобы элементы не вылазили из интерфейса. 
+#FIXME: Починить счетчик пароей
+#FIXME: Сместить всю информацию о пароле влево
+
+
 class Passwords_page(QObject):
 
     delete_requested = Signal(int)
@@ -49,6 +54,7 @@ class Passwords_page(QObject):
         # second passwords page layout 
         self.passwords_page_widget = QWidget()
         layout = QVBoxLayout(self.passwords_page_widget)
+        layout.setContentsMargins(0, 0, 0, 0)
 
         # page title section 
         self.passwords_page_title_widget = QWidget()
@@ -60,18 +66,18 @@ class Passwords_page(QObject):
         self.passwords_page_title.setStyleSheet("font-size: 24pt;")
 
         # counter passwords
-        self.passwords_count = QLabel()
-        self.passwords_count.setStyleSheet("font-size: 12pt;")
+        # self.passwords_count = QLabel()
+        # self.passwords_count.setStyleSheet("font-size: 12pt;")
 
-        # counter favorites passwords
-        self.favorites_count = QLabel("Favorites: ")
-        self.favorites_count.setStyleSheet("font-size: 12pt;")
+        # # counter favorites passwords
+        # self.favorites_count = QLabel("Favorites: ")
+        # self.favorites_count.setStyleSheet("font-size: 12pt;")
 
         # added widgets on layout 
         self.passwords_page_title_layout.addWidget(self.passwords_page_title)
         self.passwords_page_title_layout.addStretch()
-        self.passwords_page_title_layout.addWidget(self.passwords_count)
-        self.passwords_page_title_layout.addWidget(self.favorites_count)
+        # self.passwords_page_title_layout.addWidget(self.passwords_count)
+        # self.passwords_page_title_layout.addWidget(self.favorites_count)
 
         # connect styles for layout 
         self.passwords_page_widget.setObjectName("RightWorkspace")
@@ -91,14 +97,22 @@ class Passwords_page(QObject):
 
         # show information about current password  
         self.password_information(None, None, None, None, None, None)
+
         
+        # layout.addWidget(self.passwords_page_title_widget)
+        # # layout.addWidget(self.passwords_page_widget)
+        # self.scroll_area_all_passwords.setWidget(self.cards_all_passwords_widget)
+        # layout.addWidget(self.scroll_area_all_passwords)
+        # layout.addWidget(self.main_password_information_widget)
+
         layout.addWidget(self.passwords_page_title_widget)
-        # layout.addWidget(self.passwords_page_widget)
-        self.scroll_area_all_passwords.setWidget(self.cards_all_passwords_widget)
-        layout.addWidget(self.scroll_area_all_passwords)
-        layout.addWidget(self.main_password_information_widget)
 
+        self.scroll_area_all_passwords.setWidget(
+            self.cards_all_passwords_widget
+        )
 
+        layout.addWidget(self.scroll_area_all_passwords, 1)
+        layout.addWidget(self.main_password_information_widget, 1)
         # hide on start menu with information about current password
         self.main_password_information_widget.hide()
 
@@ -132,17 +146,16 @@ class Passwords_page(QObject):
 
         # Update information
         self.title.setText(service)
-        self.service_lb.setText(f"Service: {service}")
-        self.url_lb.setText(f"URL: {url}")
-        self.login_lb.setText(f"Login: {login}")
-        self.password_lb.setText(f"Password: {password}")
-        self.creation_date_lb.setText(
-            f"Creation date: {creation_date}"
-        )
+        self.service_lb.setText(service)
+        self.url_lb.setText(url)
+        self.login_lb.setText(login)
+        self.password_lb.setText(password)
+        self.creation_date_lb.setText(creation_date)
 
         # Hide passwords array
         self.scroll_area_all_passwords.hide()
-        self.passwords_page_title.hide()
+        # self.passwords_page_title.hide()
+        self.passwords_page_title_widget.hide()
 
         # Show information inside main window
         self.main_password_information_widget.show()
@@ -155,7 +168,8 @@ class Passwords_page(QObject):
         self.main_password_information_widget.hide()
 
         self.scroll_area_all_passwords.show()
-        self.passwords_page_title.show()
+        # self.passwords_page_title.show()
+        self.passwords_page_title_widget.show()
 
     def delete_password_card(self, entry_id):
         # Удаляем пароль из словаря
@@ -195,6 +209,15 @@ class Passwords_page(QObject):
         self.main_password_information_layout = QHBoxLayout(
             self.main_password_information_widget)
 
+        self.main_password_information_layout.setContentsMargins(
+            0, 0, 0, 0
+        )
+
+        self.main_password_information_widget.setSizePolicy(
+            QSizePolicy.Policy.Expanding,
+            QSizePolicy.Policy.Expanding,
+        )
+
         self.password_information_widget = QWidget()
         self.password_information_widget.setObjectName("RightWorkspace")
         self.password_info_widget.setStyleSheet("border-color: #111111")
@@ -208,36 +231,47 @@ class Passwords_page(QObject):
         self.title.setFont(label_font)
         self.title.setObjectName("RightWorkspaceTitle")
 
+
+        self.infromation_widget = QWidget()
+        self.infromation_layout = QFormLayout(self.infromation_widget)
+        self.infromation_widget.setStyleSheet("font-size: 20pt")
+        self.infromation_layout.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
         # SERVICE
-        self.service_lb = QLabel(f"Service: {service}")
+        # self.service_lb = QLabel(f"Service: ")        
+        # self.service_lb.setObjectName("RightWorkspaceLabel")
+
+        self.service_lb = QLabel(service)
         self.service_lb.setObjectName("RightWorkspaceLabel")
         self.service_lb.setTextInteractionFlags(
             Qt.TextSelectableByMouse)  # copy text
 
+
         # URL
-        self.url_lb = QLabel(f"URL: {url}")
+        self.url_lb = QLabel(url)
         self.url_lb.setObjectName("RightWorkspaceLabel")
         self.url_lb.setTextInteractionFlags(
             Qt.TextSelectableByMouse)  # copy text
 
         # LOGIN
-        self.login_lb = QLabel(f"Login: {login}")
+        self.login_lb = QLabel(login)
         self.login_lb.setObjectName("RightWorkspaceLabel")
         self.login_lb.setTextInteractionFlags(
             Qt.TextSelectableByMouse)  # copy text
 
         # PASSWORD
-        self.password_lb = QLabel(f"Password: {password}")
+        self.password_lb = QLabel(password)
         self.password_lb.setObjectName("RightWorkspaceLabel")
         self.password_lb.setTextInteractionFlags(Qt.TextSelectableByMouse)
 
         # TAG
-        self.tag_lb = QLabel("Tag: ")
+        self.tag_lb = QLabel()
         self.tag_lb.setObjectName("RightWorkspaceLabel")
 
         # CREATION DATE
-        self.creation_date_lb = QLabel(f"Creation date: {creation_date}")
+        self.creation_date_lb = QLabel(creation_date)
         self.creation_date_lb.setObjectName("RightWorkspaceLabel")
+
+
 
         # DESCRIPTION
         self.description_lb = QLabel("Description:")
@@ -248,7 +282,7 @@ class Passwords_page(QObject):
         self.description.setObjectName("RightWorkspace")
         self.description.setAccessibleName("Description note")
 
-        self.save_description_btn = QPushButton("Сохранить описание")
+        self.save_description_btn = QPushButton("Save")
         self.save_description_btn.clicked.connect(self.save_description)
 
 
@@ -299,16 +333,25 @@ class Passwords_page(QObject):
         self.under_title_layout.addWidget(self.edit_password_btn)
         self.under_title_layout.addWidget(self.delete_selected_password_btn)
 
+
+        self.infromation_layout.addRow("Service: ", self.service_lb)
+        self.infromation_layout.addRow("URL: ", self.url_lb)
+        self.infromation_layout.addRow("Login: ", self.login_lb)
+        self.infromation_layout.addRow("Password: ", self.password_lb)
+        self.infromation_layout.addRow("Tag: ", self.tag_lb)
+        self.infromation_layout.addRow("Creation date: ", self.creation_date_lb)
+        
         self.password_information_layout.addWidget(self.title)
         self.password_information_layout.addLayout(self.under_title_layout)
-        self.password_information_layout.addWidget(self.service_lb)
-        self.password_information_layout.addWidget(self.url_lb)
-        self.password_information_layout.addWidget(self.login_lb)
-        self.password_information_layout.addWidget(self.password_lb)
-        self.password_information_layout.addWidget(self.tag_lb)
-        self.password_information_layout.addWidget(self.creation_date_lb)
+        self.password_information_layout.addWidget(self.infromation_widget)
+        # self.password_information_layout.addWidget(self.url_lb)
+        # self.password_information_layout.addWidget(self.login_lb)
+        # self.password_information_layout.addWidget(self.password_lb)
+        # self.password_information_layout.addWidget(self.tag_lb)
+        # self.password_information_layout.addWidget(self.creation_date_lb)
         self.password_information_layout.addWidget(self.description_lb)
-        self.password_information_layout.addWidget(self.description)
+        self.password_information_layout.addWidget(self.description, 1)
+
 
         self.password_information_layout.addWidget(self.save_description_btn)
         for button, title in (
