@@ -8,7 +8,6 @@ from src.config_manager import ConfigManager
 #FIXME: Отправлять закэшированные пароли 
 #FIXME: Сервер: переписать под нормальную СУБД
 
-#TODO:  Создать хранилища для других страниц: Favorites_page, Contacts_page, Cards_page, Tokens_page, WiFi_page, Trash_page()
 
 password_db = None
 
@@ -37,6 +36,20 @@ def init_db():
                 Description TEXT
             )
         """)
+
+    columns = {
+        row[1]
+        for row in cursor.execute("PRAGMA table_info(passwords)")
+    }
+
+    if "Is_favorite" not in columns:
+        cursor.execute(
+            """
+            ALTER TABLE passwords
+            ADD COLUMN Is_favorite INTEGER NOT NULL DEFAULT 0
+            """
+        )
+    
     password_db.commit()
 
 
@@ -193,3 +206,50 @@ def update_description(entry_id, description):
         password_db.rollback()
         logger.error("Failed to save description")
         return False
+
+
+
+
+def is_favorite(entry_id):
+    if password_db is None:
+        return False
+
+    row = password_db.execute(
+        "SELECT Is_favorite FROM passwords WHERE id = ?",
+        (entry_id,),
+    ).fetchone()
+
+    return bool(row and row[0])
+
+
+def set_favorite(entry_id, enabled):
+    if password_db is None:
+        return False
+
+    try:
+        cursor = password_db.execute(
+            "UPDATE passwords SET Is_favorite = ? WHERE id = ?",
+            (int(enabled), entry_id),
+        )
+        updated = cursor.rowcount > 0
+        password_db.commit()
+        return updated
+
+    except sqlite3.Error:
+        password_db.rollback()
+        logger.error("Failed to update favorite status")
+        return False
+
+
+def get_favorite_passwords():
+    if password_db is None:
+        raise RuntimeError("Database not initialized")
+
+    return password_db.execute(
+        """
+        SELECT id, Service, URL, Created_at
+        FROM passwords
+        WHERE Is_favorite = 1
+        ORDER BY Service COLLATE NOCASE, id
+        """
+    ).fetchall()

@@ -36,12 +36,17 @@ class MainController():
         self.url_ = None
         self.password_ = None
 
-        self._connect_signals() #Connects
+        self._connect_signals() # Connects
         hotkeys.HotKeys(self)   # Connect hotkeys
 
 
     # connect signals
     def _connect_signals(self):
+        self._pages.passwords_page.favorites_changed.connect(self._pages.favorites_page.refresh)
+        self._pages.favorites_page.favorites_changed.connect(self._pages.passwords_page.refresh_favorite_buttons)
+        self._pages.favorites_page.open_requested.connect(self._open_favorite_password)
+        self._pages.favorites_page.delete_requested.connect(self._del_password_clicked)
+
         #search 
         self.search_field.search_text.connect(self.find_password) 
         #settings menu(button)
@@ -216,7 +221,7 @@ class MainController():
     #FIXME: Подтверждение: Переделать диалоговое окно подтверждения удаления пароля под стилистику программы.
     #FIXME: После добавления пароля его нельзя удалить. Удаляется он лишь после перезапуска всего приложения.
     #TODO: переделать логику удаления: после нажатия кнопки удаления на пароле он переноситься на страницу "trash", после чего его можно будет удалить окончательно из базы данных. 
-    #TODO: На данный момент больше всего сделана страница с паролями: блокировать поиск, если страница с паролями не выбрана. 
+    #TODO: На данный момент больше всего сделана страница с паролями: блокировать поиск, если страница с паролями не выбрана.
 
     def _del_password_clicked(self, entry_id=None):
         page = self._pages.passwords_page
@@ -249,6 +254,7 @@ class MainController():
             )
             return
 
+        self._pages.favorites_page.refresh()
         page.delete_password_card(entry_id)   
         logger.success(f"Password {entry_id} deleted.")
 
@@ -332,3 +338,14 @@ class MainController():
     def main_menu(self):
         logger.debug("Run main menu")
         self._pages.setCurrentIndex(0)
+
+    def _open_favorite_password(self, entry_id):
+        entry = next((row for row in database.get_all_passwords() if row[0] == entry_id), None)
+        if entry is None:
+            QMessageBox.warning(self._view, "Ошибка", "Запись не найдена или база недоступна.")
+            self._pages.favorites_page.refresh()
+            return
+        page = self._pages.passwords_page
+        page.password_entries[entry_id] = tuple(entry[1:6])
+        self._pages.setCurrentWidget(page.passwords_page_widget)
+        page.show_password_information(entry_id)

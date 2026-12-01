@@ -1,3 +1,4 @@
+from src.models.database import database
 """
 PASSWORDS-PAGE 
  Страница со всеми паролями. 
@@ -59,6 +60,7 @@ class ElidedLabel(QLabel):
 class Passwords_page(QObject):
 
     delete_requested = Signal(int)
+    favorites_changed = Signal()
 
     def __init__(self):
         super().__init__()
@@ -489,9 +491,15 @@ class Passwords_page(QObject):
         self.del_password_btn.setToolTip("Удалить пароль")
         self.del_password_btn.setAccessibleName("Удалить пароль")
 
-        self.favorite_btn.setToolTip("Избранное пока недоступно")
-        self.favorite_btn.setAccessibleName("Избранное")
-        self.favorite_btn.setEnabled(False)
+        self.favorite_btn.setObjectName("FavoriteButton")
+        self.favorite_btn.setProperty("entry_id", entry_id)
+        self.favorite_btn.setCheckable(True)
+        self.favorite_btn.setChecked(database.is_favorite(entry_id))
+        self.update_favorite_button(self.favorite_btn)
+        self.favorite_btn.clicked.connect(
+            lambda checked, eid=entry_id, button=self.favorite_btn:
+                self.toggle_favorite(eid, checked, button)
+        )
 
         return self.section_widget
 
@@ -541,3 +549,26 @@ class Passwords_page(QObject):
                 "Error",
                 "Not saved.",
             )
+
+    def update_favorite_button(self, button):
+        enabled = button.isChecked()
+        button.setIcon(icons_set_color(
+            "heart_filled.svg" if enabled else "heart.svg", "#D3D3D3", QSize(24, 24)
+        ))
+        title = "Убрать из избранного" if enabled else "Добавить в избранное"
+        button.setToolTip(title)
+        button.setAccessibleName(title)
+
+    def toggle_favorite(self, entry_id, enabled, button):
+        if not database.set_favorite(entry_id, enabled):
+            button.setChecked(not enabled)
+            self.update_favorite_button(button)
+            QMessageBox.warning(self.passwords_page_widget, "Ошибка", "Не удалось изменить избранное.")
+            return
+        self.update_favorite_button(button)
+        self.favorites_changed.emit()
+
+    def refresh_favorite_buttons(self):
+        for button in self.cards_all_passwords_widget.findChildren(QPushButton, "FavoriteButton"):
+            button.setChecked(database.is_favorite(button.property("entry_id")))
+            self.update_favorite_button(button)
